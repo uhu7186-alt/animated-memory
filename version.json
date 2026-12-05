@@ -6,5 +6,13 @@
     "label": "주식 신호기 (PC)",
     "sha256": "e7f9546e23ea31360e0d8752fdcfc486fb44aa93a0cfadf063c1fe2e5109f214",
     "updated": "2026-12-05 11:55 KST"
+  },
+  "upbit": {
+    "version": "2.0.0",
+    "file": "업비트_자동매매.py",
+    "notes": "PC용 업비트 자동매매 최신본",
+    "label": "업비트 자동매매 (PC)",
+    "sha256": "5f1077df24799af3febd36100e36d365f5b9533f3e60d9cf5750aba69d95294c",
+    "updated": "2026-12-05 11:56 KST"
   }
 }
