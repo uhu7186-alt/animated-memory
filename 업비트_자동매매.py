@@ -2119,10 +2119,25 @@ class Trader:
 # ────────────────────────────────────────────────────────────
 # 자동 업데이트 (GitHub raw 의 version.json 확인 → 새 파일로 교체)
 # ────────────────────────────────────────────────────────────
-UPDATE_REPO = "uhu7186-alt/dohu-signals"
+UPDATE_OWNER = "uhu7186-alt"
+# 저장소 이름이 바뀌어도 찾을 수 있게 순서대로 시도 (앞의 것이 실제 저장소)
+UPDATE_REPOS = ("animated-memory", "dohu-signals")
+UPDATE_REPO = "%s/%s" % (UPDATE_OWNER, UPDATE_REPOS[0])
 UPDATE_BRANCH = "main"
 UPDATE_BASE = (os.environ.get("UBAT_UPDATE_BASE")
                or "https://raw.githubusercontent.com/{}/{}/".format(UPDATE_REPO, UPDATE_BRANCH))
+
+
+def update_bases():
+    """version.json 을 찾을 주소 목록 (환경변수로 지정하면 그것만)."""
+    if os.environ.get("UBAT_UPDATE_BASE"):
+        return [UPDATE_BASE]
+    out = [UPDATE_BASE]
+    for repo in UPDATE_REPOS[1:]:
+        b = "https://raw.githubusercontent.com/{}/{}/".format(repo, UPDATE_BRANCH)
+        if b not in out:
+            out.append(b)
+    return out
 if not UPDATE_BASE.endswith("/"):
     UPDATE_BASE += "/"
 UPDATE_FILE = "업비트_자동매매.py"
@@ -2155,10 +2170,15 @@ def _fetch_bytes(url: str, timeout: float = 20.0) -> bytes:
 
 def fetch_update_info(timeout: float = UPDATE_TIMEOUT):
     """version.json 의 upbit 항목을 읽는다. 오프라인·404·형식 오류면 None (조용히)."""
-    try:
-        data = _fetch_json(UPDATE_BASE + "version.json", timeout)
-    except Exception:
-        return None
+    data, base = None, UPDATE_BASE
+    for b in update_bases():
+        try:
+            data = _fetch_json(b + "version.json", timeout)
+        except Exception:
+            data = None
+        if isinstance(data, dict):
+            base = b
+            break
     if not isinstance(data, dict):
         return None
     info = data.get("upbit") or data.get("업비트") or {}
@@ -2170,10 +2190,11 @@ def fetch_update_info(timeout: float = UPDATE_TIMEOUT):
     name = str(info.get("file") or UPDATE_FILE)
     url = str(info.get("url") or "").strip()
     if not url:
-        url = UPDATE_BASE + urllib.parse.quote(name)
+        url = base + urllib.parse.quote(name)
     return {
         "version": str(ver).strip().lstrip("vV"),
         "url": url,
+        "base": base,
         "file": name,
         "sha256": str(info.get("sha256") or "").strip().lower(),
         "notes": str(info.get("notes") or info.get("note") or "").strip(),

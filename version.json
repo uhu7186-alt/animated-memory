@@ -10,9 +10,9 @@
   "upbit": {
     "version": "2.0.0",
     "file": "업비트_자동매매.py",
-    "notes": "PC용 업비트 자동매매 최신본",
+    "notes": "PC용 업비트 자동매매 최신본 (신호 겹침 점수·실시간 차트·요일/시간대 타이밍·IP 웹서버)",
     "label": "업비트 자동매매 (PC)",
-    "sha256": "5f1077df24799af3febd36100e36d365f5b9533f3e60d9cf5750aba69d95294c",
-    "updated": "2026-12-05 11:56 KST"
+    "sha256": "162dbfa2dc69131c78df45b3502233cdedfecf28b9f0cf3a668fd925ca4d8752",
+    "updated": "2026-12-05 12:02 KST"
   }
 }
